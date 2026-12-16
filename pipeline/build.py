@@ -73,7 +73,9 @@ def build(feed, config, today):
 
         first = today.strftime("%Y%m%d")
         dates = defaultdict(set)
+        last_feed_date = ""
         for r in _read(z, "calendar_dates.txt"):
+            last_feed_date = max(last_feed_date, r["date"])
             if r["date"] < first:
                 continue
             if r["exception_type"].strip() == "1":
@@ -118,6 +120,11 @@ def build(feed, config, today):
         corse.sort(key=lambda c: (c["partenza"], c["treno"]))
         tratte.append({"da": da, "a": a, "corse": corse})
 
+    if last_feed_date and last_feed_date < first:
+        raise FeedError(
+            f"Feed scaduto: l'ultima data del feed è {_iso(last_feed_date)}, "
+            f"prima di oggi ({today.isoformat()}). Il nuovo orario non è ancora pubblicato."
+        )
     if not any(t["corse"] for t in tratte):
         raise FeedError("Nessuna corsa diretta valida tra le stazioni configurate")
 
@@ -132,6 +139,13 @@ def build(feed, config, today):
         "tratte": tratte,
         "calendari": calendars,
     }
+
+
+def expiry_warning(out, today, days=14):
+    left = (dt.date.fromisoformat(out["valido_al"]) - today).days
+    if left < days:
+        return f"Gli orari pubblicati scadono il {out['valido_al']} (tra {left} giorni): serve il nuovo feed."
+    return None
 
 
 def main(argv=None):
@@ -151,11 +165,18 @@ def main(argv=None):
     with open(args.config, encoding="utf-8") as f:
         config = json.load(f)
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date()
-    out = build(feed, config, today)
+    try:
+        out = build(feed, config, today)
+    except FeedError as e:
+        print(f"::error::{e}")
+        return 1
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     n = sum(len(t["corse"]) for t in out["tratte"])
     print(f"OK: {n} corse, validità {out['valido_dal']} → {out['valido_al']}")
+    warning = expiry_warning(out, today)
+    if warning:
+        print(f"::warning::{warning}")
 
 
 if __name__ == "__main__":

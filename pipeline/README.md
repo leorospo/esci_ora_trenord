@@ -1,6 +1,6 @@
 # Pipeline orari (GTFS statico)
 
-Ogni notte GitHub Actions (`.github/workflows/orari.yml`) scarica il GTFS Trenord, esegue i test e pubblica `orari.json` su GitHub Pages. Se un passo fallisce, resta online il file della notte precedente e GitHub segnala l'errore via email.
+Ogni notte GitHub Actions (`.github/workflows/orari.yml`) scarica il GTFS Trenord, esegue i test e pubblica `orari.json` su GitHub Pages. Se un passo fallisce, resta online il file della notte precedente e GitHub segnala l'errore via email. Se il feed non copre più date future l'errore dice "Feed scaduto"; se gli orari pubblicati scadono entro 14 giorni l'esecuzione mostra un avviso.
 
 - `config.json`: codici GTFS delle stazioni. La pipeline calcola tutte le coppie in entrambi i versi.
 - `build.py`: riduzione del feed (solo libreria standard di Python).

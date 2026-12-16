@@ -149,6 +149,19 @@ class BuildTest(unittest.TestCase):
         with self.assertRaises(build.FeedError):
             build.build(make_zip(files), CONFIG, TODAY)
 
+    def test_expired_feed_error_says_so_with_last_date(self):
+        files = dict(FEED)
+        files["calendar_dates.txt"] = ["service_id,date,exception_type", "svc1,20261030,1"]
+        with self.assertRaises(build.FeedError) as ctx:
+            build.build(make_zip(files), CONFIG, TODAY)
+        self.assertIn("scaduto", str(ctx.exception))
+        self.assertIn("2026-10-30", str(ctx.exception))
+
+    def test_expiry_warning(self):
+        self.assertIsNone(build.expiry_warning({"valido_al": "2026-12-31"}, TODAY))
+        w = build.expiry_warning({"valido_al": "2026-11-10"}, TODAY)
+        self.assertIn("8 giorni", w)
+
     def test_output_is_json_serializable(self):
         json.dumps(run())
 

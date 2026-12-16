@@ -21,6 +21,8 @@ Pre-Fase 0. Tempo reale da ViaggiaTreno con intestazioni da browser (D-32, D-33)
 - Regole della card dopo la partenza e della chiusura (D-41…D-43). Decisioni del grilling di design sulla Live Activity registrate (D-44…D-50) e `design.md` riscritto con il link al design (Iter. 4).
 
 ## Prossimi passi
+**Bloccante (2026-12-16)**: il GTFS sul portale della Regione arriva solo al 2026-12-12 e l'orario invernale (dal 13/12) non è ancora pubblicato. Anche `orari.json` online è scaduto: l'app non avrebbe orari validi. La pipeline riprende da sola quando esce il nuovo feed (D-51). Da valutare: segnalazione al portale o fonte alternativa ufficiale.
+
 1. ~~V-05~~ chiusa il 2026-11-02: `orari.json` raggiungibile su https://leorospo.github.io/esci_ora_trenord/orari.json.
 2. ~~Prova di ViaggiaTreno (V-08, V-09)~~ chiusa il 2026-11-02.
 3. ~~Design per capolinea e binario~~ fatto (Iter. 4, D-44…D-50).
